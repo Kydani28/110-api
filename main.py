@@ -26,6 +26,22 @@ def get_student_names():
 
 #----- COUPONS -----
 
+coupons = [
+    {"_id": 1, "code": "WELCOME10", "discount": 10},
+    {"_id": 2, "code": "SPOOKY25", "discount": 25},
+    {"_id": 3, "code": "VIP50", "discount": 50}
+]
+
+# GET http://127.0.0.1:5000/api/coupons
+@app.get('/api/coupons')
+def get_coupons():
+    return jsonify(coupons)
+
+
+# GET http://127.0.0.1:5000/api/coupons/count
+@app.get('/api/coupons/count')
+def get_coupons_count():
+    return jsonify(len(coupons))
 
 
 
