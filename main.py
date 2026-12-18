@@ -90,6 +90,40 @@ def create_product():
     }), 201 # CREATED
 
 
+# PUT http://127.0.0.1:5000/api/products/<2>
+@app.put("/api/products/<int:product_id>")
+def update_product_by_id(product_id):
+    # Logic here
+    updated_product = request.get_json()
+    for product in products:
+        if product["_id"] == product_id:
+            # update the product
+            product["name"] = updated_product["name"]
+            product["price"] = updated_product["price"]
+            return jsonify({
+                "message": "Product updated successfully"
+            }), 200 # OK
+
+    return jsonify({"message": "Product not found"}), 404
+
+
+
+
+# DELETE http://127.0.0.1:5000/api/products/<2>
+@app.delete("/api/products/<int:product_id>")
+def delete_product_by_id(product_id):
+    # Logic here
+    for product in products:
+        if product["_id"] == product_id:
+            products.remove(product)
+            return jsonify({
+        "message": "Product deleted successfully"
+    }), 200 # OK
+
+    return jsonify({"message": "Product not found"}), 404 # Not Found
+
+
+
 #----- COUPONS ----- Assignment 1
 
 coupons = [
@@ -152,6 +186,53 @@ def get_coupon_by_id(id):
         "message": "Coupon not found"
     }), 404  # NOT FOUND
 
+# ----- COUPONS ----- Final Report
+
+# PUT /api/coupons/<int:id> - Update a coupon by ID
+@app.put("/api/coupons/<int:id>")
+def update_coupon_by_id(id):
+    updated_coupon = request.get_json(silent=True)
+
+    # Search for the coupon
+    for coupon in coupons:
+        if coupon["_id"] == id:
+
+            # Validate required fields
+            if not isinstance(updated_coupon, dict) or "code" not in updated_coupon or "discount" not in updated_coupon:
+                return jsonify({
+                    "message": "Coupon code and discount are required"
+                }), 400  # BAD REQUEST
+
+            # Update the coupon
+            coupon["code"] = updated_coupon["code"]
+            coupon["discount"] = updated_coupon["discount"]
+
+            return jsonify({
+                "message": "Coupon updated successfully",
+                "data": coupon
+            }), 200  # OK
+
+    return jsonify({
+        "message": "Coupon not found"
+    }), 404  # NOT FOUND
 
 
-app.run(debug=True) # Hot reload
+# DELETE /api/coupons/<int:id> - Delete a coupon by ID
+@app.delete("/api/coupons/<int:id>")
+def delete_coupon_by_id(id):
+
+    # Search for the coupon
+    for coupon in coupons:
+        if coupon["_id"] == id:
+            coupons.remove(coupon)
+
+            return jsonify({
+                "message": "Coupon deleted successfully",
+                "data": coupon
+            }), 200  # OK
+
+    return jsonify({
+        "message": "Coupon not found"
+    }), 404  # NOT FOUND
+
+app.run(debug=True, port=5001) # Hot reload
